@@ -1,0 +1,38 @@
+DocIQ Enterprise Assistant — Product Manual v2.0
+
+Overview
+DocIQ Enterprise Assistant is an AI-powered document intelligence platform.
+It enables employees to query internal documents using natural language.
+Every answer is grounded in source documents with precise citations.
+The system supports PDF, DOCX, and TXT document formats.
+
+Key Features
+Hybrid retrieval combining keyword search and semantic vector search.
+Real-time streaming responses for faster perceived performance.
+Conversation memory for multi-turn dialogue sessions.
+Role-based access control for document-level security.
+RAGAS-evaluated answer quality with faithfulness scores above 0.90.
+
+Getting Started
+Step 1: Upload your documents through the web interface or API.
+Step 2: Wait for indexing to complete (typically under 2 minutes).
+Step 3: Start asking questions in natural language.
+Step 4: Review answers with source citations highlighted.
+
+Supported Document Types
+PDF files up to 50MB per document.
+DOCX Word documents with full formatting support.
+TXT plain text files with UTF-8 encoding.
+Maximum 1000 documents per workspace.
+
+Security
+All documents are encrypted at rest using AES-256.
+API access requires valid API key in X-API-Key header.
+Rate limiting: 20 requests per minute per API key.
+All queries are logged for compliance purposes.
+
+Performance
+Average query response time: under 3 seconds.
+Time to first token with streaming: under 1 second.
+System uptime SLA: 99.7%.
+Concurrent users supported: up to 500 per instance.

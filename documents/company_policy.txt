@@ -1,0 +1,24 @@
+DocIQ Corporation — AI Usage Policy
+
+Section 1: Purpose
+This policy governs the use of AI tools within DocIQ Corporation.
+All employees must comply with these guidelines when using AI-powered systems.
+
+Section 2: Approved Tools
+Only internally approved AI tools may be used for business operations.
+DocIQ Enterprise Assistant is the primary approved tool for document queries.
+External AI services such as ChatGPT are prohibited for confidential data.
+
+Section 3: Data Handling
+Employees must not share confidential client data with external AI services.
+All AI-generated content must be reviewed by a human before publication.
+Sensitive documents must be encrypted before being uploaded to any system.
+
+Section 4: Compliance
+Violations of this policy will result in immediate disciplinary action.
+Repeated violations may result in termination of employment.
+All AI interactions are logged for compliance and audit purposes.
+
+Section 5: Updates
+This policy is reviewed quarterly and updated as needed.
+Employees will be notified of any changes via official communication channels.

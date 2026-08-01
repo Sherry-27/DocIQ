@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+google-generativeai
+langchain-text-splitters
+chromadb
+python-dotenv
+pymupdf
+python-docx
+rank-bm25
+numpy
+pydantic
+httpx
+pytest

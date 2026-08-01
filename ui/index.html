@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>DocIQ — Enterprise Document Intelligence</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; height: 100vh; display: flex; flex-direction: column; }
+header { background: #1a1a2e; color: white; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; }
+header h1 span { color: #4fc3f7; }
+#status-dot { width: 10px; height: 10px; border-radius: 50%; background: #4caf50; display: inline-block; margin-right: 6px; }
+#status-text { font-size: 0.8rem; color: #90caf9; }
+.main { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 270px; background: #16213e; display: flex; flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto; }
+.sidebar h2 { color: #4fc3f7; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 8px; }
+#new-chat-btn { background: #0f3460; color: white; border: 1px solid #4fc3f7; border-radius: 8px; padding: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+#new-chat-btn:hover { background: #4fc3f7; color: #1a1a2e; }
+#session-info { background: rgba(255,255,255,0.05); border-radius: 6px; padding: 10px; color: #90caf9; font-size: 0.75rem; word-break: break-all; }
+#chunks-badge { background: rgba(79,195,247,0.1); color: #4fc3f7; border: 1px solid rgba(79,195,247,0.3); border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; }
+.upload-section { display: flex; flex-direction: column; gap: 8px; }
+.upload-section input, .upload-section textarea { padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; font-size: 0.8rem; }
+.upload-section textarea { height: 80px; resize: none; }
+.upload-section button { background: #0288d1; color: white; border: none; border-radius: 6px; padding: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+#upload-status { color: #80cbc4; font-size: 0.75rem; }
+.chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.message { display: flex; flex-direction: column; max-width: 78%; }
+.message.user { align-self: flex-end; align-items: flex-end; }
+.message.bot { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; }
+.message.user .bubble { background: #0f3460; color: white; border-bottom-right-radius: 4px; }
+.message.bot .bubble { background: white; color: #212121; border-bottom-left-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.typing-indicator { display: flex; gap: 5px; padding: 14px 18px; }
+.typing-indicator span { width: 8px; height: 8px; background: #90a4ae; border-radius: 50%; animation: bounce 1.2s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+.sources { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.source-tag { background: #e3f2fd; color: #0f3460; border: 1px solid #4fc3f7; border-radius: 12px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+.input-bar { padding: 16px 24px; background: white; border-top: 1px solid #e0e0e0; display: flex; gap: 10px; align-items: flex-end; }
+#question-input { flex: 1; border: 1.5px solid #cfd8dc; border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; resize: none; outline: none; max-height: 120px; }
+#question-input:focus { border-color: #0f3460; }
+#send-btn { background: #0f3460; color: white; border: none; border-radius: 12px; padding: 10px 22px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+#send-btn:hover:not(:disabled) { background: #4fc3f7; color: #1a1a2e; }
+#send-btn:disabled { background: #90a4ae; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Doc<span>IQ</span></h1>
+  <div><span id='status-dot'></span><span id='status-text'>Connecting...</span></div>
+</header>
+<div class='main'>
+  <aside class='sidebar'>
+    <button id='new-chat-btn'>+ New Session</button>
+    <h2>Session</h2>
+    <div id='session-info'>No active session</div>
+    <h2>Index Status</h2>
+    <div id='chunks-badge'>Loading...</div>
+    <h2>Upload Document</h2>
+    <div class='upload-section'>
+      <input id='upload-filename' placeholder='document.txt' />
+      <textarea id='upload-content' placeholder='Paste document content...'></textarea>
+      <button id='upload-btn'>Index Document</button>
+      <div id='upload-status'></div>
+    </div>
+  </aside>
+  <div class='chat-area'>
+    <div id='messages'></div>
+    <div class='input-bar'>
+      <textarea id='question-input' rows='1' placeholder='Ask a question about your documents...'></textarea>
+      <button id='send-btn'>Ask</button>
+    </div>
+  </div>
+</div>
+<script>
+const API_BASE = '';
+let sessionId = null;
+let API_KEY = localStorage.getItem('dociq_api_key') || '';
+if (!API_KEY) {
+  API_KEY = prompt('Enter your DocIQ API key:') || '';
+  if (API_KEY) localStorage.setItem('dociq_api_key', API_KEY);
+}
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'X-API-Key': API_KEY };
+}
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('question-input');
+const sendBtn = document.getElementById('send-btn');
+const sessionInfo = document.getElementById('session-info');
+const chunksBadge = document.getElementById('chunks-badge');
+const statusDot = document.getElementById('status-dot');
+const statusText = document.getElementById('status-text');
+
+async function checkHealth() {
+  try {
+    const r = await fetch(`${API_BASE}/health`, { headers: authHeaders() });
+    const data = await r.json();
+    statusDot.style.background = '#4caf50';
+    statusText.textContent = 'Connected';
+    chunksBadge.textContent = `${data.chunks_indexed} chunks indexed`;
+  } catch {
+    statusDot.style.background = '#f44336';
+    statusText.textContent = 'Disconnected';
+  }
+}
+
+function appendMessage(role, text, sources) {
+  const wrapper = document.createElement('div');
+  wrapper.className = `message ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  wrapper.appendChild(bubble);
+  if (sources && sources.length > 0) {
+    const sourcesEl = document.createElement('div');
+    sourcesEl.className = 'sources';
+    [...new Set(sources.map(s => s.source))].forEach(src => {
+      const tag = document.createElement('span');
+      tag.className = 'source-tag';
+      tag.textContent = src;
+      sourcesEl.appendChild(tag);
+    });
+    wrapper.appendChild(sourcesEl);
+  }
+  messagesEl.appendChild(wrapper);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function showTyping() {
+  const w = document.createElement('div');
+  w.className = 'message bot';
+  w.id = 'typing';
+  const b = document.createElement('div');
+  b.className = 'bubble typing-indicator';
+  b.innerHTML = '<span></span><span></span><span></span>';
+  w.appendChild(b);
+  messagesEl.appendChild(w);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+function hideTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+async function sendQuestion() {
+  const question = inputEl.value.trim();
+  if (!question) return;
+  inputEl.value = '';
+  sendBtn.disabled = true;
+  appendMessage('user', question, null);
+  showTyping();
+  try {
+    const body = { question };
+    if (sessionId) body.session_id = sessionId;
+    const r = await fetch(`${API_BASE}/query`, { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+    hideTyping();
+    if (r.status === 429) {
+      const err = await r.json();
+      appendMessage('bot', `⚠️ Too many requests. Please wait ${err.retry_after} seconds.`, null);
+      return;
+    }
+    if (!r.ok) {
+      const err = await r.json();
+      appendMessage('bot', `Error: ${err.detail}`, null);
+      return;
+    }
+    const data = await r.json();
+    if (!sessionId) { sessionId = data.session_id; sessionInfo.textContent = sessionId; }
+    appendMessage('bot', data.answer, data.sources);
+  } catch (e) {
+    hideTyping();
+    appendMessage('bot', 'Connection failed. Is the server running?', null);
+  } finally {
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+}
+
+document.getElementById('new-chat-btn').addEventListener('click', () => {
+  sessionId = null;
+  sessionInfo.textContent = 'No active session';
+  messagesEl.innerHTML = '';
+  appendMessage('bot', 'New session started. Ask anything about your documents.', null);
+});
+sendBtn.addEventListener('click', sendQuestion);
+inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(); } });
+
+document.getElementById('upload-btn').addEventListener('click', async () => {
+  const filename = document.getElementById('upload-filename').value.trim();
+  const content = document.getElementById('upload-content').value.trim();
+  const status = document.getElementById('upload-status');
+  if (!filename || !content) { status.textContent = 'Enter filename and content.'; return; }
+  status.textContent = 'Indexing...';
+  try {
+    const r = await fetch(`${API_BASE}/ingest`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ filename, content }) });
+    const data = await r.json();
+    status.textContent = `✅ ${data.chunks_added} chunks indexed. Total: ${data.total_chunks}`;
+    chunksBadge.textContent = `${data.total_chunks} chunks indexed`;
+  } catch { status.textContent = '❌ Upload failed.'; }
+});
+
+checkHealth();
+appendMessage('bot', 'Welcome to DocIQ. Ask questions about your company documents.', null);
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+DocIQ Corporation — Q2 2026 Performance Report
+
+Executive Summary
+Q2 2026 was a strong quarter for DocIQ Corporation.
+Revenue grew 18% quarter-over-quarter driven by enterprise subscriptions.
+Customer satisfaction scores reached an all-time high of 4.8 out of 5.
+
+Financial Highlights
+Total revenue: $3.2 million (up 18% from Q1 2026).
+Recurring revenue: $2.8 million (87% of total).
+Operating expenses: $1.9 million.
+Net profit: $1.3 million.
+Customer acquisition cost: $450 per enterprise customer.
+
+Product Metrics
+Active enterprise customers: 47 organizations.
+Total documents indexed: 2.3 million across all customers.
+Queries processed: 890,000 in Q2 2026.
+Average answer accuracy (RAGAS): 0.91 faithfulness score.
+System uptime: 99.8% for the quarter.
+
+Team Growth
+Engineering team expanded from 12 to 18 members.
+Customer success team added 3 new specialists.
+Total headcount: 52 employees as of June 30, 2026.
+Open positions: 8 roles across engineering and sales.
+
+Q3 2026 Outlook
+Target revenue: $4.0 million (25% growth).
+New product features: multi-tenant workspace isolation.
+Geographic expansion: entering UK and Germany markets.
+Partnership announcement planned for Q3 with major cloud provider.
