@@ -1,6 +1,7 @@
 fastapi
 uvicorn[standard]
 google-generativeai
+groq
 langchain-text-splitters
 chromadb
 python-dotenv
