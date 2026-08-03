@@ -6,7 +6,7 @@ A production-oriented RAG prototype that enables employees to query company docu
 - Embeddings: Google Gemini
 - Vector Store: ChromaDB (persistent)
 - Retrieval: Hybrid BM25 + Dense + RRF
-- Generation: Gemini 1.5 Flash (streaming)
+- Generation: llama-3.1-8b-instant
 - Backend: FastAPI + SQLite
 - Auth: API key + rate limiting
 - Deploy: Docker
@@ -14,6 +14,7 @@ A production-oriented RAG prototype that enables employees to query company docu
 ## Setup
 ```bash
 pip install -r requirements.txt
+echo "GROQ_API_KEY=your_key" > .env
 echo "GEMINI_API_KEY=your_key" > .env
 python -m api.main
 ```
