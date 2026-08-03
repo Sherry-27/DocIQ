@@ -1,19 +1,18 @@
 import os
 import json
-import google.generativeai as genai
+from groq import Groq
 from dotenv import load_dotenv
 
-load_dotenv()
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+load_dotenv(override=True)
 
-MODEL = 'gemini-2.0-flash'
+client = Groq(api_key=os.getenv('GROQ_API_KEY'))
+MODEL = 'llama-3.1-8b-instant'
 
 def build_prompt(question: str, chunks: list) -> str:
     context_lines = []
     for chunk in chunks:
         context_lines.append(f"[Source: {chunk['source']}]\n{chunk['text']}")
     context_block = '\n\n'.join(context_lines)
-
     return f'''You are DocIQ, an enterprise document intelligence assistant.
 Answer questions strictly based on the context provided below.
 
@@ -32,18 +31,25 @@ Answer:'''
 
 def generate_answer(question: str, chunks: list) -> str:
     prompt = build_prompt(question, chunks)
-    model = genai.GenerativeModel(MODEL)
-    response = model.generate_content(prompt)
-    return response.text
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[{'role': 'user', 'content': prompt}],
+        temperature=0,
+    )
+    return response.choices[0].message.content
 
 def stream_answer(question: str, chunks: list):
     prompt = build_prompt(question, chunks)
-    model = genai.GenerativeModel(MODEL)
-    response = model.generate_content(prompt, stream=True)
-
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[{'role': 'user', 'content': prompt}],
+        temperature=0,
+        stream=True,
+    )
     for chunk in response:
-        if chunk.text:
-            yield f'data: {json.dumps({"token": chunk.text})}\n\n'
+        token = chunk.choices[0].delta.content
+        if token:
+            yield f'data: {json.dumps({"token": token})}\n\n'
 
     sources = [{'source': c['source'], 'preview': c['text'][:150]} for c in chunks]
     yield f'data: {json.dumps({"sources": sources})}\n\n'

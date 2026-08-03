@@ -5,7 +5,7 @@ import chromadb
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 
 EMBED_MODEL = 'models/gemini-embedding-001'
